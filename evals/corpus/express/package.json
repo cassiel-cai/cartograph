@@ -1,0 +1,7 @@
+{
+  "name": "cartograph-role-corpus-express",
+  "private": true,
+  "dependencies": {
+    "express": "4.21.0"
+  }
+}

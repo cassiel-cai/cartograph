@@ -1,5 +1,6 @@
 import { HeaderActions } from '@/components/header-actions'
 import { OrgControls } from '@/components/org-controls'
+import { tracingConfigured } from '@/lib/ai/client'
 import Link from 'next/link'
 import { type ReactNode } from 'react'
 
@@ -11,7 +12,7 @@ export function Shell({ organization, children }: { organization: { id: string; 
           cartograph
         </Link>
         <OrgControls />
-        <HeaderActions organization={organization} />
+        <HeaderActions organization={organization} tracingOff={!tracingConfigured()} />
       </header>
       <main className="flex min-h-0 flex-1 flex-col overflow-auto">{children}</main>
     </div>

@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "parse": "tsc -p tsconfig.parser.json && node parser/dist/cli.js",
-    "analyse": "tsc -p tsconfig.pipeline.json && node --env-file=.env.local dist-pipeline/scripts/analyse.js"
+    "analyse": "tsc -p tsconfig.pipeline.json && node --env-file=.env.local dist-pipeline/scripts/analyse.js",
+    "eval:paths": "tsc -p tsconfig.eval.json && node dist-eval/evals/paths-cli.js",
+    "eval:roles": "tsc -p tsconfig.eval.json && node dist-eval/evals/roles-cli.js",
+    "eval:prompts": "tsc -p tsconfig.eval.json && node dist-eval/evals/prompts-cli.js"
   },
   "dependencies": {
     "@clerk/localizations": "^4.24.3",
@@ -17,7 +20,9 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
     "@xyflow/react": "^12.12.0",
+    "langsmith": "^0.14.0",
     "next": "16.4.6",
+    "openai": "^7.65.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "ts-morph": "^28.0.0"

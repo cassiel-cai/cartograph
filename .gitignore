@@ -45,3 +45,6 @@ next-env.d.ts
 
 # emitted by the analyse command
 /dist-pipeline
+
+# emitted by the eval scripts
+/dist-eval

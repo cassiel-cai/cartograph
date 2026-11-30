@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    },
+    "outDir": "dist-eval",
+    "rootDir": ".",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["node"]
+  },
+  "include": [
+    "evals/**/*.ts",
+    "lib/ai/client.ts",
+    "lib/explain/call.ts",
+    "lib/explain/paths.ts",
+    "lib/explain/prompt.ts",
+    "lib/locale.ts",
+    "lib/map/categories.ts",
+    "lib/map/detail.ts",
+    "lib/map/fold.ts",
+    "lib/explain/subject.ts",
+    "parser/**/*.ts"
+  ]
+}

@@ -97,14 +97,18 @@ export function ModuleNode({ id, data }: NodeProps<ModuleFlowNode>) {
     data.matched === null ? copy.filesLabel(data.fileCount) : copy.matchedOf(data.matched, data.fileCount)
   const fileTitle =
     data.matched === null ? undefined : copy.matchedTitle(data.matched, data.fileCount)
-  const border = data.selected || data.hovered ? 'border-accent' : 'border-border'
+  const border = data.hovered || data.selected ? 'border-accent' : 'border-border'
   const above = data.rows.some(row => row.placement === 'above')
   const below = data.rows.some(row => row.placement === 'below')
 
   return (
     <div
       className={`nopan nowheel h-full w-full rounded-sm border bg-surface ${border}`}
-      style={{ opacity: data.dimmed ? 0.2 : 1 }}
+      style={{
+        opacity: data.dimmed ? 0.2 : 1,
+        outline: data.hovered ? "2px solid var(--accent)" : undefined,
+        outlineOffset: "1px",
+      }}
       onMouseEnter={event => {
         const target = event.target
         if (target instanceof Element && target.closest('[data-file]')) return
@@ -171,7 +175,7 @@ export function ModuleNode({ id, data }: NodeProps<ModuleFlowNode>) {
           <button
             type="button"
             data-open=""
-            className={`nodrag nopan flex h-full w-full flex-col items-start px-2 py-1.5 text-left ${data.selected ? 'bg-accent/10' : ''}`}
+            className={`nodrag nopan flex h-full w-full flex-col items-start px-2 py-1.5 text-left ${data.selected || data.hovered ? 'bg-accent/10' : ''}`}
             onClick={event => event.preventDefault()}
           >
             <NodeSummary label={data.label} fileCount={fileCount} fileTitle={fileTitle} fanIn={data.fanIn} fanOut={data.fanOut} />

@@ -68,7 +68,7 @@ async function Map({ params }: { params: Promise<{ id: string }> }) {
       <Shell organization={{ id: orgId, slug: orgSlug ?? null }}>
         <DashboardFrame serverOrgId={orgId}>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            <MapCanvas result={result} />
+            <MapCanvas analysisId={id} result={result} />
           </div>
         </DashboardFrame>
       </Shell>
