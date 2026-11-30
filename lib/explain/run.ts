@@ -19,6 +19,7 @@ import {
   ROLE_PROMPT_ID,
   rolePrompt,
 } from "./prompt";
+import { pathTokens } from "./paths";
 import { sourceAtCommit } from "./source";
 import { fileSubject, folderSubject } from "./subject";
 import type { ClassifyResult, ExplainResult } from "./types";
@@ -58,28 +59,34 @@ export async function explainSubject(
     contentHash: subject.hash,
   };
 
+  const prompt =
+    subject.kind === "file"
+      ? filePrompt(subject, source, locale)
+      : folderPrompt(subject, locale);
+  const shownPaths = pathTokens(`${prompt.system}\n${prompt.user}`);
+
   let body: string;
   try {
-    body = await traced(subject.kind === "file" ? "explain-file" : "explain-folder", async () => {
-      const hit = await readExplanation(client, key);
-      if (hit) return hit;
-      const prompt =
-        subject.kind === "file"
-          ? filePrompt(subject, source, locale)
-          : folderPrompt(subject, locale);
-      const text = answerText(
-        await complete(
-          [
-            { role: "system", content: prompt.system },
-            { role: "user", content: prompt.user },
-          ],
-          900,
-        ),
-      );
-      if (text.length === 0) throw new Error("The model returned an empty explanation.");
-      await writeExplanation(client, orgId, key, text);
-      return text;
-    });
+    body = await traced(
+      subject.kind === "file" ? "explain-file" : "explain-folder",
+      async () => {
+        const hit = await readExplanation(client, key);
+        if (hit) return hit;
+        const text = answerText(
+          await complete(
+            [
+              { role: "system", content: prompt.system },
+              { role: "user", content: prompt.user },
+            ],
+            900,
+          ),
+        );
+        if (text.length === 0) throw new Error("The model returned an empty explanation.");
+        await writeExplanation(client, orgId, key, text);
+        return text;
+      },
+      { shownPaths },
+    );
   } catch (error) {
     return { ok: false, error: "model", detail: message(error) };
   }

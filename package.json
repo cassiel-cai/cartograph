@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "parse": "tsc -p tsconfig.parser.json && node parser/dist/cli.js",
-    "analyse": "tsc -p tsconfig.pipeline.json && node --env-file=.env.local dist-pipeline/scripts/analyse.js"
+    "analyse": "tsc -p tsconfig.pipeline.json && node --env-file=.env.local dist-pipeline/scripts/analyse.js",
+    "eval:paths": "tsc -p tsconfig.eval.json && node dist-eval/evals/paths-cli.js",
+    "eval:roles": "tsc -p tsconfig.eval.json && node dist-eval/evals/roles-cli.js",
+    "eval:prompts": "tsc -p tsconfig.eval.json && node dist-eval/evals/prompts-cli.js"
   },
   "dependencies": {
     "@clerk/localizations": "^4.24.3",

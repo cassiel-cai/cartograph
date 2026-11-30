@@ -1,7 +1,8 @@
 import { traceable } from "langsmith/traceable";
 import type OpenAI from "openai";
 
-import { aiClient, MODEL_API_ID, MODEL_VERSION, tracingConfigured } from "@/lib/ai/client";
+import { aiClient, MODEL_API_ID, MODEL_VERSION, tracingConfigured } from "../ai/client";
+import { scoreShownPaths } from "./paths";
 
 type ChatMessage = { role: "system" | "user"; content: string };
 
@@ -29,8 +30,43 @@ export async function complete(
 
 // The cache read has to happen inside this function. When tracing is on, the
 // run is the record of that read, and a hit contains no model call.
-export async function traced<T>(name: string, fn: () => Promise<T>): Promise<T> {
+// `inputs` is logged on that run. Explanations pass the path tokens the prompt
+// actually contained, so a later check can score the trace without guessing.
+export async function traced<T>(
+  name: string,
+  fn: () => Promise<T>,
+  inputs: Record<string, unknown> = {},
+): Promise<T> {
   if (!tracingConfigured()) return fn();
-  const run = traceable(fn, { name, run_type: "chain", metadata: { model: MODEL_VERSION } });
-  return run();
+  // A tracing key can write this run and cannot install a hosted evaluator.
+  // The score is written onto the run as it is produced.
+  let recorded = inputs;
+  const run = traceable(
+    async (logged: Record<string, unknown>) => {
+      recorded = logged;
+      return fn();
+    },
+    {
+      name,
+      run_type: "chain",
+      metadata: { model: MODEL_VERSION },
+      processOutputs(outputs) {
+        const shown = stringList(recorded.shownPaths);
+        const text = typeof outputs.outputs === "string" ? outputs.outputs : null;
+        if (!shown || text === null) return outputs;
+        const result = scoreShownPaths(text, shown);
+        return {
+          ...outputs,
+          invented_path: result.score,
+          invented_path_comment: result.comment,
+        };
+      },
+    },
+  );
+  return run(inputs);
+}
+
+function stringList(value: unknown): string[] | null {
+  if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) return null;
+  return value;
 }

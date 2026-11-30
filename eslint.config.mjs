@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "parser/dist/**",
     "dist-pipeline/**",
+    "dist-eval/**",
+    "evals/corpus/**",
   ]),
 ]);
 

@@ -1,6 +1,6 @@
-import { fallbackRole, GENERIC_ADAPTER } from "@/parser/taxonomy";
-import { extensionOf, fileCategories } from "@/lib/map/categories";
-import type { ParseResult } from "@/parser/types";
+import { extensionOf, fileCategories } from "./categories";
+import { fallbackRole, GENERIC_ADAPTER } from "../../parser/taxonomy";
+import type { ParseResult } from "../../parser/types";
 
 export type RankedFile = {
   path: string;

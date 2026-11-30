@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 
-import { fileDetail, nodeDetail } from "@/lib/map/detail";
-import { foldRepository } from "@/lib/map/fold";
-import type { ParseResult } from "@/parser/types";
+import { fileDetail, nodeDetail } from "../map/detail";
+import { foldRepository } from "../map/fold";
+import type { ParseResult } from "../../parser/types";
 
 export type FileSubject = {
   kind: "file";

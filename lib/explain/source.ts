@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { canonicalRepositoryUrl } from "@/lib/pipeline/url";
+import { canonicalRepositoryUrl } from "../pipeline/url";
 
 const SOURCE_LIMIT = 200_000;
 
