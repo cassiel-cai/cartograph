@@ -40,6 +40,13 @@ export async function fetchRepository(input: string): Promise<FetchedRepository>
   }
 }
 
+// Default branch tip, for "has this repository moved since we analysed it".
+// The stored URL has no branch, and the recorded commit is what that tip was.
+export function repositoryHead(input: string): Promise<string> {
+  const ref = canonicalRepositoryUrl(input);
+  return readRemoteCommit({ ...ref, ref: null });
+}
+
 async function readRemoteCommit(ref: RepositoryRef): Promise<string> {
   const remote = `https://github.com/${ref.owner}/${ref.repo}.git`;
   const wanted = ref.ref ? `refs/heads/${ref.ref}` : "HEAD";

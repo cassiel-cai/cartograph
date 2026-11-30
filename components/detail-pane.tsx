@@ -1,8 +1,11 @@
 "use client";
 
+import { ExplanationPanel } from "@/components/explanation-panel";
 import { InsightsPanel } from "@/components/insights-panel";
 import { PathText } from "@/components/path-text";
+import { useModelRole, type ModelRole } from "@/components/use-model-role";
 import { useLocale } from "@/components/locale-provider";
+import { failureText } from "@/lib/explain/failure";
 import { extensionColor } from "@/lib/map/categories";
 import {
   fileDetail,
@@ -22,6 +25,7 @@ type Tab = "structure" | "explanation";
 const LIST_LIMIT = 10;
 
 export function DetailPane({
+  analysisId,
   result,
   route,
   selection,
@@ -30,6 +34,7 @@ export function DetailPane({
   onSelectFile,
   onHoverPath,
 }: {
+  analysisId: number;
   result: ParseResult;
   route: Route | null;
   selection: MapSelection;
@@ -43,14 +48,24 @@ export function DetailPane({
   const [walk, setWalk] = useState<WalkDirection | null>(null);
   const summary = repositorySummary(result);
   const selected = selectedDetail(result, selection, nodes);
+  const paths = result.files.map((file) => file.path);
+  const rolePath = route
+    ? route.file
+    : selection?.kind === "file"
+      ? selection.path
+      : null;
+  const modelRole = useModelRole(analysisId, result, rolePath);
 
   return (
     <div className="flex h-full min-h-0 flex-col text-[12px]">
       <div className="min-h-0 flex-1 overflow-y-auto">
         {route ? (
           <RouteView
+            analysisId={analysisId}
             route={route}
             result={result}
+            paths={paths}
+            modelRole={modelRole}
             tab={tab}
             onTab={setTab}
             walk={walk}
@@ -88,12 +103,19 @@ export function DetailPane({
                 onClick={() => setTab("explanation")}
               />
             </div>
-            {tab === "explanation" ? (
-              <p className="px-3 py-3 text-muted">{copy.explanationEmpty}</p>
+            {tab === "explanation" && selection ? (
+              <ExplanationPanel
+                analysisId={analysisId}
+                kind={selection.kind === "node" ? "folder" : "file"}
+                path={selection.kind === "node" ? selection.id : selection.path}
+                paths={paths}
+                onSelectFile={onSelectFile}
+              />
             ) : (
               <FileStructure
                 detail={selected}
                 result={result}
+                modelRole={modelRole}
                 walk={walk}
                 onWalk={setWalk}
                 highlight={highlight}
@@ -117,8 +139,11 @@ export function DetailPane({
 }
 
 function RouteView({
+  analysisId,
   route,
   result,
+  paths,
+  modelRole,
   tab,
   onTab,
   walk,
@@ -128,8 +153,11 @@ function RouteView({
   onSelectFile,
   onHoverPath,
 }: {
+  analysisId: number;
   route: Route;
   result: ParseResult;
+  paths: readonly string[];
+  modelRole: ModelRole;
   tab: Tab;
   onTab: (tab: Tab) => void;
   walk: WalkDirection | null;
@@ -164,11 +192,18 @@ function RouteView({
         />
       </div>
       {tab === "explanation" ? (
-        <p className="px-3 py-3 text-muted">{copy.explanationEmpty}</p>
+        <ExplanationPanel
+          analysisId={analysisId}
+          kind="file"
+          path={route.file}
+          paths={paths}
+          onSelectFile={onSelectFile}
+        />
       ) : (
         <FileStructure
           detail={detail}
           result={result}
+          modelRole={modelRole}
           walk={walk}
           onWalk={onWalk}
           highlight={highlight}
@@ -318,6 +353,7 @@ function RepositorySummaryView({
 function FileStructure({
   detail,
   result,
+  modelRole,
   walk,
   onWalk,
   highlight,
@@ -327,6 +363,7 @@ function FileStructure({
 }: {
   detail: FileDetail | null;
   result: ParseResult;
+  modelRole: ModelRole;
   walk: WalkDirection | null;
   onWalk: (walk: WalkDirection | null) => void;
   highlight: MapHighlight;
@@ -341,6 +378,21 @@ function FileStructure({
   return (
     <div>
       <dl className="border-b border-border px-3 py-2">
+        {isFile && modelRole.state !== "hidden" ? (
+          <Fact label={copy.role}>
+            {modelRole.state === "loading" ? (
+              <span className="text-muted">{copy.roleReading}</span>
+            ) : null}
+            {modelRole.state === "ready" ? (
+              <span className="font-mono">{modelRole.role}</span>
+            ) : null}
+            {modelRole.state === "error" ? (
+              <span className="text-muted">
+                {failureText(copy, modelRole.error, modelRole.detail)}
+              </span>
+            ) : null}
+          </Fact>
+        ) : null}
         <Fact label={copy.kind}>
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono">
             {detail.kinds.map((kind) => (

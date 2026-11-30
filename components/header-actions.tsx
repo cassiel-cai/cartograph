@@ -20,13 +20,16 @@ const appearance = {
 
 export function HeaderActions({
   organization,
+  tracingOff,
 }: {
   organization: { id: string; slug: string | null };
+  tracingOff: boolean;
 }) {
   const copy = messagesFor(useLocale());
 
   return (
     <div className="ml-auto flex items-center gap-2">
+      {tracingOff ? <span className="text-[12px] text-muted">{copy.tracingOff}</span> : null}
       <LocaleControl />
       <ThemeControl />
       <UserButton appearance={appearance}>

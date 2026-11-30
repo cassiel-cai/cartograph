@@ -42,15 +42,27 @@ import "@xyflow/react/dist/style.css";
 const nodeTypes = { module: ModuleNode };
 const edgeTypes = { direction: DirectionEdge };
 
-export function MapCanvas({ result }: { result: ParseResult }) {
+export function MapCanvas({
+  analysisId,
+  result,
+}: {
+  analysisId: number;
+  result: ParseResult;
+}) {
   return (
     <ReactFlowProvider>
-      <MapView result={result} />
+      <MapView analysisId={analysisId} result={result} />
     </ReactFlowProvider>
   );
 }
 
-function MapView({ result }: { result: ParseResult }) {
+function MapView({
+  analysisId,
+  result,
+}: {
+  analysisId: number;
+  result: ParseResult;
+}) {
   const [openIds, setOpenIds] = useState<string[]>([]);
   const [selection, setSelection] = useState<MapSelection>(null);
   const [category, setCategory] = useState<string | null>(null);
@@ -269,7 +281,15 @@ function MapView({ result }: { result: ParseResult }) {
               edgeTypes={edgeTypes}
               colorMode={theme}
               onNodeClick={onNodeClick}
-              onNodeMouseLeave={() => setHighlight(null)}
+              onNodeMouseLeave={(event) => {
+                // Leaving a node for the detail pane must not wipe a highlight
+                // the path under the pointer just set.
+                const next = event.relatedTarget;
+                if (!(next instanceof Element)) return;
+                if (!next.closest(".react-flow")) return;
+                if (next.closest(".react-flow__node")) return;
+                setHighlight(null);
+              }}
               onMove={(event, viewport) => {
                 if (!event || viewport.zoom === lastZoom.current) return;
                 lastZoom.current = viewport.zoom;
@@ -300,6 +320,7 @@ function MapView({ result }: { result: ParseResult }) {
         zoom={zoomLabel}
         detail={
           <DetailPane
+            analysisId={analysisId}
             result={result}
             route={view === "routes" ? selectedRoute : null}
             selection={selection}
@@ -307,10 +328,30 @@ function MapView({ result }: { result: ParseResult }) {
             nodes={model.nodes}
             onSelectFile={(path) => {
               setRouteKeySelected(null);
-              setSelection({ kind: "file", path });
+              setView("map");
+              const file = result.files.some((item) => item.path === path);
+              const node = file
+                ? model.nodes.find((item) => item.files.includes(path))
+                : model.nodes.find((item) => item.id === path);
+              if (node) {
+                setOpenIds((current) =>
+                  current.includes(node.id) ? current : [...current, node.id].sort(),
+                );
+                setFitRequest({
+                  zoom: Math.max(getZoom(), 0.8),
+                  ids: [node.id],
+                  token: Date.now(),
+                });
+              }
+              if (file) setSelection({ kind: "file", path });
+              else if (node) setSelection({ kind: "node", id: node.id });
             }}
             onHoverPath={(path) =>
-              setHighlight(path ? { kind: "file", path } : null)
+              setHighlight((current) => {
+                if (path === null) return current === null ? current : null;
+                if (current?.kind === "file" && current.path === path) return current;
+                return { kind: "file", path };
+              })
             }
           />
         }
@@ -339,7 +380,7 @@ function toFlowNodes(
       fileCount: node.fileCount,
       fanIn: node.fanIn,
       fanOut: node.fanOut,
-      dimmed: !nodeBright,
+      dimmed: !nodeBright && !nodeHovered,
       selected: selection?.kind === "node" && selection.id === node.id,
       hovered: nodeHovered,
       matched: category === null ? null : node.files.filter((file) => category.has(file)).length,
@@ -350,7 +391,10 @@ function toFlowNodes(
         fanOut: row.fanOut,
         height: row.height,
         color: row.color,
-        dimmed: bright !== null && !bright.has(row.path),
+        dimmed:
+          bright !== null &&
+          !bright.has(row.path) &&
+          !(highlight?.kind === "file" && highlight.path === row.path),
         selected: selection?.kind === "file" && selection.path === row.path,
         hovered: highlight?.kind === "file" && highlight.path === row.path,
         placement: row.placement,
@@ -375,7 +419,7 @@ function toFlowNodes(
       draggable: false,
       connectable: false,
       selectable: false,
-      zIndex: node.open ? 2 : 1,
+      zIndex: nodeHovered ? 6 : node.open ? 2 : 1,
     };
   });
 }

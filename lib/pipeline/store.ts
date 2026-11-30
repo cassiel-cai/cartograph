@@ -254,7 +254,15 @@ export async function deleteGraph(
   client: SupabaseClient,
   analysisId: number,
 ): Promise<void> {
-  for (const table of ["imports", "exclusions", "routes", "edges", "files"] as const) {
+  for (const table of [
+    "explanations",
+    "file_roles",
+    "imports",
+    "exclusions",
+    "routes",
+    "edges",
+    "files",
+  ] as const) {
     const { error } = await client.from(table).delete().eq("analysis_id", analysisId);
     if (error) {
       throw new Error(`Could not clear ${table} for analysis ${analysisId}: ${error.message}`);
